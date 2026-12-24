@@ -40,7 +40,7 @@ jobs:
       - name: Run Tests
         run: npm run test
   
-  deploy:
+  build:
     needs: test
     runs-on: ubuntu-latest
     steps:
@@ -51,7 +51,7 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24
-    
+
       - name: Cache Dependencies
         uses: actions/cache@v6
         with:
@@ -60,8 +60,22 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
-      
       - name: Build Project
         run: npm run build
+      - name: Upload Dist Artifact 
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist-files
+          path: dist
+          
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Dist Artifact 
+        uses: actions/download-artifact@v7
+        with:
+          name: dist-files
+          path: dist
       - name: Deploy
         run: echo "Deploy successful"
